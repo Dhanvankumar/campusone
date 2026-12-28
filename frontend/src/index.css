@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, "Noto Serif Devanagari", serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  --color-ink: #0e1a14;
+  --color-muted: #5a5f6b;
+  --color-faint: #9a9588;
+  --color-canvas: #e8efeb;
+  --color-line: #e8e2d3;
+
+  --color-cream-50: #fffdf8;
+  --color-cream-100: #e8efeb;
+  --color-cream-200: #dce7e1;
+
+  --color-brand-50: #f4f1ea;
+  --color-brand-100: #e9e4d8;
+  --color-brand-200: #d6cfbf;
+  --color-brand-500: #2d5a46;
+  --color-brand-600: #8f6f35;
+  --color-brand-700: #082016;
+
+  --color-night-950: #03140d;
+  --color-night-900: #04160e;
+  --color-night-800: #0a2218;
+  --color-champagne-100: #f6ecd6;
+  --color-champagne-200: #ebdab5;
+  --color-champagne-300: #dcc48e;
+  --color-champagne-400: #c9a96a;
+  --color-champagne-500: #b08d4c;
+  --color-champagne-600: #8f6f35;
+
+  --color-accent-50: #faf5e8;
+  --color-accent-100: #f3e9cd;
+  --color-accent-200: #e8d7a8;
+  --color-accent-300: #dcc48e;
+  --color-accent-400: #d1b57a;
+  --color-accent-500: #c4a25c;
+  --color-accent-600: #a8863f;
+  --color-accent-700: #8a6b2f;
+  --color-accent-800: #6b5223;
+  --color-teal-50: #e9f8f3;
+  --color-teal-600: #0f8b78;
+
+  --color-mint-50: #e9f8f3;
+  --color-mint-700: #0f7a5f;
+  --color-amber-50: #fff1e8;
+  --color-amber-700: #b4470f;
+  --color-rose-50: #ffedf0;
+  --color-rose-700: #b4233a;
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibility; }
+  body {
+    @apply bg-canvas text-ink antialiased;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.65;
+    letter-spacing: 0.002em;
+    font-weight: 450;
+    background-image:
+      radial-gradient(1200px 600px at 100% -10%, rgb(196 162 92 / 0.08), transparent 60%),
+      radial-gradient(900px 500px at -10% 0%, rgb(24 120 80 / 0.07), transparent 60%);
+    background-attachment: fixed;
+  }
+  h1, h2 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 30;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  h2.text-sm { font-family: var(--font-sans); letter-spacing: -0.005em; }
+  h3, h4 { letter-spacing: -0.01em; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-champagne-200); }
+  .tabular-nums { font-feature-settings: "tnum"; }
+  /* Normal arrow over page text (no I-beam / text cursor); text stays selectable only in form fields */
+  body { cursor: default; -webkit-user-select: none; user-select: none; }
+  a, button, summary, label[for], select, [role="button"] { cursor: pointer; }
+  input, textarea, [contenteditable="true"] { cursor: text; -webkit-user-select: text; user-select: text; }
+  input[type="file"], input[type="checkbox"], input[type="radio"], input[type="date"] { cursor: pointer; }
+  .selectable, .selectable * { cursor: text; -webkit-user-select: text; user-select: text; }
+  button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
+  ::selection { background: var(--color-brand-100); }
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+}
+
+/* Admission form: Google-Forms style fields (matches the login page) */
+.gform label > span:first-child { color: #1f2a24; font-weight: 500; font-size: 14.5px; margin-bottom: 0.5rem; }
+.gform input, .gform select, .gform textarea {
+  font-size: 15px; background-color: #fff; border: 1px solid #dadce0; border-radius: 0.5rem; color: #1f2a24; box-shadow: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.gform input, .gform select { height: 3rem; }
+.gform input::placeholder, .gform textarea::placeholder { color: #8a948e; }
+.gform input:hover, .gform select:hover, .gform textarea:hover { border-color: #0d4a33; }
+.gform input:focus, .gform select:focus, .gform textarea:focus { border-color: #0d4a33; box-shadow: 0 0 0 3px rgb(13 74 51 / 0.14); }
+.gform select:disabled { background-color: #f3f5f4; opacity: .7; cursor: not-allowed; }
+
+/* Table rows: soft pop with a gold edge on hover */
+tbody tr { transition: background-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+tbody tr:hover { background-color: rgb(196 162 92 / 0.09); box-shadow: inset 3px 0 0 var(--color-champagne-400), 0 10px 24px -14px rgb(10 12 16 / 0.35); position: relative; }
+/* Avatars + icons: tiny pop */
+button:not(:disabled), a { -webkit-tap-highlight-color: transparent; }
+
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: white; }
+  @page { margin: 14mm; }
+}
+
+@keyframes search-in { from { opacity: 0; transform: translateY(-8px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+/* Dropdowns: custom arrow, kept well inside the box instead of hugging the right edge */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f2a24' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.1rem center;
+  background-size: 1rem;
+  padding-right: 3rem;
+}
+/* Date fields: same inset icon as the dropdown arrow; the whole field still opens the calendar */
+input[type="date"] {
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f2a24' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.1rem center;
+  background-size: 1.05rem;
+  padding-right: 3rem;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
