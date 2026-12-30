@@ -10,7 +10,7 @@ import { Avatar, Button, Card, Empty, Input, Modal, PageHeader, Select, Table, T
 /** Applications received through the public admission form. */
 export default function Admissions() {
   const { user } = useScope()
-  const { admissionApplications, colleges, mitras, admitApplication, setActiveCollege } = useStore()
+  const { admissionApplications, colleges, mitras, admitApplication, setActiveCollege, deleteApplication, students } = useStore()
   const navigate = useNavigate()
   const [admitError, setAdmitError] = useState('')
   const [q, setQ] = useState('')
@@ -20,8 +20,12 @@ export default function Admissions() {
   // a college admin only sees applications for their own college
   const ownName = colleges.find((c) => c.id === user?.collegeId)?.name
   const visible = useMemo(
-    () => (user?.role === 'super_admin' ? admissionApplications : admissionApplications.filter((a) => a.institution === ownName)),
-    [admissionApplications, user, ownName],
+    () => {
+      // an application whose student was deleted is gone too
+      const live = admissionApplications.filter((a) => !a.studentId || students.some((s) => s.id === a.studentId))
+      return user?.role === 'super_admin' ? live : live.filter((a) => a.institution === ownName)
+    },
+    [admissionApplications, students, user, ownName],
   )
   const needle = q.trim().toLowerCase()
   const shown = visible.filter((a) => (college === 'all' || a.institution === college)
@@ -120,7 +124,12 @@ export default function Admissions() {
             </dl>
             {admitError && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{admitError}</p>}
             {canAdmit && (
-              <div className="flex justify-end border-t border-line pt-4">
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
+                <Button variant="outline" className="mr-auto text-red-700 hover:bg-red-50" onClick={() => {
+                  const linked = open.studentId && students.some((s) => s.id === open.studentId)
+                  const msg = linked ? 'Delete this application? The student record stays; delete it from the Students page if needed.' : 'Delete this application?'
+                  if (window.confirm(msg)) { deleteApplication(open.id); setOpen(null) }
+                }}>Delete application</Button>
                 <Link to={`/application-receipt/${open.id}`}><Button variant="outline">Receipt</Button></Link>
                 <Button onClick={() => openProfile(open)}>Admit &amp; open student profile</Button>
               </div>

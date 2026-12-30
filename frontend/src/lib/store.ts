@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { BILLS, COLLEGES, COURSES, MITRAS, PAYMENTS, STUDENTS } from './seed'
 import type { AdminAccount, AdmissionApplication, Bill, College, Course, Mitra, Payment, PayMethod, Student } from './types'
 import { billTotal, uid, unbilledFor } from './utils'
+import { buildDemo, isDemoId } from './demo'
 
 interface NewStudent { collegeId: string; courseId: string; name: string; fatherName: string; phone: string; mitraId?: string; registrationNo?: string }
 interface NewPayment { studentId: string; amount: number; method: PayMethod; utr?: string; note?: string }
@@ -35,6 +36,7 @@ interface State {
   addStudent: (i: NewStudent) => string
   admitApplication: (applicationId: string) => string | null
   deleteStudent: (id: string) => { ok: boolean; reason?: string }
+  deleteApplication: (id: string) => void
   updateStudent: (id: string, patch: Partial<Omit<Student, 'id' | 'billId'>>) => void
   collectPayment: (i: NewPayment) => string
   addMitra: (i: NewMitra) => string
@@ -43,6 +45,8 @@ interface State {
   generateBill: (mitraId: string, studentIds: string[], basis?: Record<string, number>) => string | null
   markBillPaid: (billId: string) => void
   resetDemo: () => void
+  loadDemoData: () => void
+  removeDemoData: () => void
 }
 
 const initial = () => ({
@@ -139,10 +143,11 @@ export const useStore = create<State>()(
         set({
           students: students.filter((x) => x.id !== id),
           payments: payments.filter((p) => p.studentId !== id),
-          admissionApplications: admissionApplications.map((a) => (a.studentId === id ? { ...a, studentId: undefined } : a)),
+          admissionApplications: admissionApplications.filter((a) => a.studentId !== id),
         })
         return { ok: true }
       },
+      deleteApplication: (id) => set((st) => ({ admissionApplications: st.admissionApplications.filter((a) => a.id !== id) })),
 
       updateStudent: (id, patch) => set({ students: get().students.map((s) => (s.id === id ? { ...s, ...patch } : s)) }),
 
@@ -215,6 +220,22 @@ export const useStore = create<State>()(
         })
       },
 
+      loadDemoData: () => {
+        const { students, payments, mitras, courses } = get()
+        if (students.some((s) => isDemoId(s.id))) return
+        const demo = buildDemo((cid) => courses.find((c) => c.id === cid)?.fee ?? 0)
+        set({
+          mitras: [...mitras, ...demo.mitras.filter((m) => !mitras.some((x) => x.id === m.id))],
+          students: [...students, ...demo.students],
+          payments: [...payments, ...demo.payments],
+        })
+      },
+      removeDemoData: () => set((st) => ({
+        mitras: st.mitras.filter((m) => !isDemoId(m.id)),
+        students: st.students.filter((s) => !isDemoId(s.id)).map((s) => (s.mitraId && isDemoId(s.mitraId) ? { ...s, mitraId: undefined, billId: undefined } : s)),
+        payments: st.payments.filter((p) => !isDemoId(p.id) && !isDemoId(p.studentId)),
+        bills: st.bills.filter((b) => !isDemoId(b.mitraId)),
+      })),
       resetDemo: () => set({ ...initial(), userId: null, activeCollege: 'all', sessionAdminId: null }),
     }),
     {

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, BookOpen, Check, ExternalLink, FileCheck2, GraduationCap, Landmark, Mail, MapPin, Phone, ShieldCheck, WalletCards } from 'lucide-react'
+import { ArrowDown, ArrowRight, BookOpen, Check, ExternalLink, FileCheck2, GraduationCap, Landmark, Mail, MapPin, Menu, Phone, ShieldCheck, WalletCards, X } from 'lucide-react'
 import { useState, type MouseEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Modal } from '../components/ui'
@@ -26,6 +26,10 @@ const SOCIALS: { name: string; href: string; icon: ReactNode }[] = [
 ]
 // Details taken from the foundation's official website
 const OFFICIAL_SITE = 'https://ptujjwalkumarmishra.in/'
+const MAP_QUERY = encodeURIComponent('Buddha World School, Vaishali, Bihar')
+const MAP_EMBED = `https://www.google.com/maps?q=${MAP_QUERY}&output=embed`
+const MAP_LINK = `https://www.google.com/maps/search/?api=1&query=${MAP_QUERY}`
+
 const CONTACT = {
   phone: '+91 96395 49675',
   phoneHref: 'tel:+919639549675',
@@ -61,6 +65,7 @@ export default function Home() {
   const colleges = useStore((s) => s.colleges)
   const courses = useStore((s) => s.courses)
   const [openAff, setOpenAff] = useState<string | null>(null)
+  const [menu, setMenu] = useState(false)
   const openAffiliation = AFFILIATIONS.find((a) => a.id === openAff)
   return (
     <div className="min-h-dvh overflow-x-clip bg-cream-100 text-night-900">
@@ -92,7 +97,7 @@ export default function Home() {
       <header className="sticky top-0 z-50 h-0 px-4 pt-3 sm:px-8">
         <nav
           aria-label="Main navigation"
-          className={`mx-auto flex w-full max-w-7xl items-center gap-2 overflow-x-auto rounded-full border border-line bg-cream-50 p-2 shadow-[0_12px_40px_-14px_rgba(10,12,16,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-night-900/[0.04] transition-shadow duration-500 hover:shadow-[0_18px_50px_-14px_rgba(10,12,16,0.32),inset_0_1px_0_rgba(255,255,255,0.9)] [scrollbar-width:none]`}
+          className={`mx-auto hidden w-full max-w-7xl items-center gap-2 overflow-x-auto lg:flex rounded-full border border-line bg-cream-50 p-2 shadow-[0_12px_40px_-14px_rgba(10,12,16,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-night-900/[0.04] transition-shadow duration-500 hover:shadow-[0_18px_50px_-14px_rgba(10,12,16,0.32),inset_0_1px_0_rgba(255,255,255,0.9)] [scrollbar-width:none]`}
         >
           <div className="flex min-w-max flex-1 items-center justify-center gap-1 xl:gap-2">
             <a href="#top" onClick={jump('top')} className={NAV_ACTIVE}>Home</a>
@@ -108,6 +113,32 @@ export default function Home() {
             Login <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </nav>
+
+        {/* below 1024px the links fold into a hamburger menu */}
+        <div className="relative mx-auto w-full max-w-7xl lg:hidden">
+          <div className="flex items-center justify-between rounded-full border border-line bg-cream-50 p-2 pl-5 shadow-[0_12px_40px_-14px_rgba(10,12,16,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-night-900/[0.04]">
+            <a href="#top" onClick={(e) => { jump('top')(e); setMenu(false) }} className="text-sm font-semibold text-night-900">Home</a>
+            <div className="flex items-center gap-2">
+              <Link to="/admin" className={`group inline-flex items-center gap-1.5 ${NAV_LINK}`}>
+                Login <ArrowRight className="size-4" />
+              </Link>
+              <button
+                type="button" onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-label={menu ? 'Close menu' : 'Open menu'}
+                className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-night-900 text-champagne-100 transition-colors duration-200 hover:bg-night-800"
+              >
+                {menu ? <X className="size-5" /> : <Menu className="size-5" />}
+              </button>
+            </div>
+          </div>
+          {menu && (
+            <div className="menu-pop ml-auto mt-2 w-60 max-w-full overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-br from-white/25 via-night-900/20 to-night-900/35 p-2 shadow-[0_18px_50px_-14px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-2xl backdrop-saturate-150">
+              {NAV_ITEMS.map(([target, label]) => target.startsWith('/')
+                ? <Link key={target} to={target} onClick={() => setMenu(false)} className="block rounded-2xl px-4 py-3 text-[15px] font-medium text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.55)] transition-colors duration-75 hover:bg-white/15 hover:text-white">{label}</Link>
+                : <a key={target} href={`#${target}`} onClick={(e) => { jump(target)(e); setMenu(false) }} className="block rounded-2xl px-4 py-3 text-[15px] font-medium text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.55)] transition-colors duration-75 hover:bg-white/15 hover:text-white">{label}</a>,
+              )}
+            </div>
+          )}
+        </div>
       </header>
 
       <section id="top" className="relative isolate -mt-6 overflow-hidden bg-[#0b0c0f] text-champagne-100">
@@ -414,6 +445,37 @@ export default function Home() {
                 </span>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="location" className="scroll-mt-20 bg-cream-100 px-5 py-14 sm:px-8 sm:py-16">
+        <div className="mx-auto mb-6 max-w-7xl">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-700">Find us on the map</p>
+          <span className="mt-3 block h-px w-10 bg-gradient-to-r from-champagne-400 to-transparent" />
+        </div>
+        <div className="mx-auto max-w-7xl">
+          <div className="overflow-hidden rounded-3xl border border-line bg-cream-50 shadow-[0_20px_50px_-25px_rgba(10,12,16,0.3)]">
+            <iframe
+              title="Buddha World School on Google Maps"
+              src={MAP_EMBED}
+              className="block h-[300px] w-full border-0 sm:h-[400px]"
+              loading="lazy"
+              allowFullScreen
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+            <div className="flex flex-col gap-4 border-t border-line p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-night-900 text-champagne-300"><MapPin className="size-5" /></span>
+                <span>
+                  <span className="block text-[15px] font-semibold text-night-900">Buddha World School</span>
+                  <span className="block text-sm text-muted">Vaishali, Bihar</span>
+                </span>
+              </div>
+              <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-accent-500 px-5 text-sm font-bold text-night-900 transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-400">
+                Open in Google Maps <ExternalLink className="size-4" />
+              </a>
+            </div>
           </div>
         </div>
       </section>

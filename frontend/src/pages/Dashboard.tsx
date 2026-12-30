@@ -1,14 +1,16 @@
 import { ArrowUpRight, Clock3, GraduationCap, Sparkles, TrendingUp, Users, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
 import { useMemo } from 'react'
-import { Avatar, Badge, Card, Empty, Table, Td, Th } from '../components/ui'
+import { isDemoId } from '../lib/demo'
+import { Avatar, Badge, Button, Card, Empty, Table, Td, Th } from '../components/ui'
 import { useScope } from '../lib/hooks'
 import { useStore } from '../lib/store'
 import { fmtDate, money, unbilledFor } from '../lib/utils'
 
 export default function Dashboard() {
   const { rows, payments, user } = useScope()
-  const { mitras, students, payments: allPayments } = useStore()
+  const { mitras, students, payments: allPayments, loadDemoData, removeDemoData } = useStore()
+  const hasDemo = students.some((s) => isDemoId(s.id))
 
   const totals = useMemo(() => {
     const fee = rows.reduce((s, r) => s + r.fee, 0)
@@ -217,6 +219,24 @@ export default function Dashboard() {
           </Table>
         )}
       </Card>
+
+      {user?.role === 'super_admin' && (
+        <Card className="flex flex-col gap-3 border-[#cfdcd4] bg-[#e8efeb] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-sm font-semibold text-night-900">Sample data</h2>
+            <p className="mt-0.5 text-xs text-muted">
+              {hasDemo
+                ? 'Sample students, College Mitra and payments are loaded. Your own entries are not touched; removing deletes only the samples.'
+                : 'Add a few sample students, College Mitra and payments to try the screens. You can remove them in one click.'}
+            </p>
+          </div>
+          {hasDemo ? (
+            <Button variant="outline" onClick={() => { if (window.confirm('Remove all sample data? Your own entries stay.')) removeDemoData() }}>Remove sample data</Button>
+          ) : (
+            <Button onClick={loadDemoData}>Add sample data</Button>
+          )}
+        </Card>
+      )}
     </div>
   )
 }

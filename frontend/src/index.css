@@ -144,3 +144,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   opacity: 0;
   cursor: pointer;
 }
+/* quick open animation for the mobile menu */
+@keyframes menu-pop { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: none; } }
+.menu-pop { transform-origin: top right; animation: menu-pop 120ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .menu-pop { animation: none; } }

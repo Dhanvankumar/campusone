@@ -167,7 +167,7 @@ export default function Layout() {
           <Button variant="ghost" size="sm" className="lg:hidden" onClick={() => setDrawer(true)} aria-label="Open menu"><Menu className="size-5" /></Button>
 
           {user.role === 'super_admin' && (
-            <Select value={activeCollege} onChange={(e) => setActiveCollege(e.target.value)} className="h-11 w-auto min-w-[240px] max-w-[320px] bg-white text-[15px]!" aria-label="College">
+            <Select value={activeCollege} onChange={(e) => setActiveCollege(e.target.value)} className="h-10 w-32! min-w-0 shrink-0 sm:h-11 sm:w-auto! sm:min-w-[170px] sm:max-w-[320px] lg:min-w-[220px] bg-white text-[15px]!" aria-label="College">
               <option value="all">All colleges</option>
               {colleges.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </Select>
@@ -179,20 +179,19 @@ export default function Layout() {
           {canSearch && (
             <button
               onClick={() => setSearch(true)}
-              className="ml-auto flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-line bg-canvas/70 px-2 text-sm text-faint transition hover:border-accent-300 hover:bg-white sm:ml-12 sm:h-11 sm:w-full sm:max-w-2xl sm:justify-start sm:gap-2 sm:px-4 sm:text-[15px]"
-            >
-              <Search className="size-4" />
-              <span className="hidden flex-1 text-left sm:block">Search students…</span>
+              className="flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xl border border-line bg-canvas/70 px-3 text-sm text-faint transition hover:border-accent-300 hover:bg-white sm:ml-4 sm:h-11 sm:max-w-2xl sm:px-4 sm:text-[15px] xl:ml-12">
+              <Search className="size-4 shrink-0" />
+              <span className="min-w-0 flex-1 truncate text-left">Search students…</span>
               <kbd className="hidden rounded border border-line px-1.5 text-[11px] sm:block">Ctrl K</kbd>
             </button>
           )}
 
-          <div className="ml-auto hidden items-center gap-3 md:flex">
-            <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#cfdcd4] bg-[#e8efeb] px-3.5 text-[13px] font-medium text-[#0d4a33]">
+          <div className="ml-auto hidden shrink-0 items-center gap-3 lg:flex">
+            <span className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-xl border border-[#cfdcd4] bg-[#e8efeb] px-3.5 text-[13px] font-medium text-[#0d4a33] 2xl:inline-flex">
               <CalendarDays className="size-4 text-[#6f9582]" />{new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
             {canAddStudent && (
-              <Link to="/admissions/form" className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-b from-[#e3cc8c] to-[#c9a95f] px-4 text-[13px] font-semibold text-[#1f2a1c] shadow-[0_8px_18px_-12px_rgba(90,64,12,0.6)] transition-all duration-200 hover:-translate-y-0.5">
+              <Link to="/admissions/form" className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#e3cc8c] to-[#c9a95f] px-4 text-[13px] font-semibold text-[#1f2a1c] shadow-[0_8px_18px_-12px_rgba(90,64,12,0.6)] transition-all duration-200 hover:-translate-y-0.5">
                 <UserPlus className="size-4" />Add student
               </Link>
             )}
